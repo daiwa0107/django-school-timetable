@@ -1,0 +1,23 @@
+.course_table {
+  width: 25%;
+  table-layout: fixed;
+}
+
+.course_table th:nth-child(1),
+.course_table td:nth-child(1) {
+  width: 5%;
+}
+
+.course_table th:nth-child(2),
+.course_table td:nth-child(2) {
+  width: 5%;
+}
+
+.course_table th:nth-child(3),
+.course_table td:nth-child(3) {
+  width: 15%;
+}
+
+.fixed-select {
+    background-color: #999999;
+}

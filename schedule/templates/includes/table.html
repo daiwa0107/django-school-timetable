@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{{ page_title|default:"無題" }}{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'schedule/css/main.css' %}">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% include "includes/header.html" with page_title=page_title back_url=back_url %}
+
+    {% block content %}{% endblock %}
+
+    {% block footer %}
+        {% if page_type == "meeting" %}
+            {% include "includes/footer_meeting.html" with tableId=page_type %}
+        {% elif page_type == "upload_ex" %}
+            {% include "includes/footer_upload_ex.html" with tableId=page_type %}
+        {% else %}
+            {% include "includes/footer.html" with tableId=page_type %}
+        {% endif %}
+    {% endblock %}
+
+    {% block script %}{% endblock %}
+</body>
+</html>

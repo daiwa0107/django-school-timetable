@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{{ page_title|default:"無題" }}{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'schedule/css/main.css' %}">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% include "includes/header.html" with page_title=page_title back_url=back_url %}
+
+    <div class="main-container">
+        <div class="left-panel">
+            <h2>{{ left_panel_title }}</h2>
+            {% for link in left_panel_links %}
+                {% if link.static_file %}
+                    <a href="{% static link.static_file %}" target="_blank"><button>{{ link.label }}</button></a>
+                {% else %}
+                    {% if link.url_arg %}
+                        <a href="{% url link.url_name link.url_arg %}"><button>{{ link.label }}</button></a>
+                    {% else %}
+                        <a href="{% url link.url_name %}"><button>{{ link.label }}</button></a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if right_panel_title %}
+        <div class="right-panel">
+            <h2>{{ right_panel_title }}</h2>
+            {% for link in right_panel_links %}
+                {% if link.active %}
+                    {% if link.url_arg %}
+                        <a href="{% url link.url_name link.url_arg %}"><button>{{ link.label }}</button></a>
+                    {% else %}
+                        <a href="{% url link.url_name %}"><button>{{ link.label }}</button></a>
+                    {% endif %}
+                {% else %}
+                    {% if link.url_arg %}
+                        <a href="{% url link.url_name link.url_arg %}" disabled><button>{{ link.label }}</button></a>
+                    {% else %}
+                        <a href="{% url link.url_name %}" disabled><button>{{ link.label }}</button></a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% block script %}{% endblock %}
+</body>
+</html>

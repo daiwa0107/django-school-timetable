@@ -1,0 +1,29 @@
+{% load static %}
+
+<head>
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/footer.css' %}">
+</head>
+
+<footer>
+    <div class="button-container">
+        <button type="button" class="btn-primary js-add-row" data-table-id="{{ tableId }}" 
+            {% if tableId == "timetable" or tableId == "teacher_course" or tableId == "general_subject" or tableId == "speciality_subject" %}disabled{% endif %}>
+            行を追加
+        </button>
+        <button type="button" class="btn-secondary js-remove-row" data-table-id="{{ tableId }}" 
+            {% if tableId == "timetable" or tableId == "teacher_course" or tableId == "general_subject" or tableId == "speciality_subject" %}disabled{% endif %}>
+            行を削除
+        </button>
+        <button type="button" class="generate-meeting_list" data-table-id="{{ tableId }}">
+        会議参加者の自動生成
+        </button>
+        <button type="button" class="update-button js-submit-form" data-table-id="{{ tableId }}">更新</button>
+    </div>
+</footer>
+
+
+
+
+
+<script type="module" src="{% static 'schedule/js/table_control.js' %}"></script>
+<script src="{% static 'schedule/js/vaildate.js' %}"></script>

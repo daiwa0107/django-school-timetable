@@ -1,0 +1,64 @@
+.grade_X_class select {
+    box-sizing: border-box;
+    max-width: none;
+    width: 100%;
+}
+
+.grade_X_class td:nth-child(1) select,
+.grade_X_class td:nth-child(2) select,
+.grade_X_class td:nth-child(3) select {
+    width: 80px;
+}
+
+.grade_X_class td:nth-child(4) select,
+.grade_X_class td:nth-child(5) select {
+    width: 80px;
+}
+
+.grade_X_class td:nth-child(6) select {
+    width: 40px;
+}
+
+.grade_X_class td:nth-child(7) select,
+.grade_X_class td:nth-child(8) select,
+.grade_X_class td:nth-child(9) select,
+.grade_X_class td:nth-child(10) select,
+.grade_X_class td:nth-child(11) select,
+.grade_X_class td:nth-child(12) select {
+    width: 80px;
+}
+
+.grade_X_class td:nth-child(13) select,
+.grade_X_class td:nth-child(14) select,
+.grade_X_class td:nth-child(15) select,
+.grade_X_class td:nth-child(16) select,
+.grade_X_class td:nth-child(17) select,
+.grade_X_class td:nth-child(18) select,
+.grade_X_class td:nth-child(19) select,
+.grade_X_class td:nth-child(20) select,
+.grade_X_class td:nth-child(21) select {
+    width: 80px;
+}
+
+/* 複数授業 */
+
+.combined-table input[type="text"],
+.combined-table select {
+    box-sizing: border-box;
+    max-width: none;
+    width: 100%;
+}
+
+.combined-table td:nth-child(1) select,
+.combined-table td:nth-child(2) select,
+.combined-table td:nth-child(3) select {
+    width: 80px;
+}
+
+.combined-table td:nth-child(4) select,
+.combined-table td:nth-child(5) select,
+.combined-table td:nth-child(6) select,
+.combined-table td:nth-child(7) select,
+.combined-table td:nth-child(8) select{
+    width: 40px;
+}

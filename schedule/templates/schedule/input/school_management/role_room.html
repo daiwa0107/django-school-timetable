@@ -1,0 +1,40 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'role_room' page_type %}" id="{{ page_type }}_form">
+        {% csrf_token %}
+        <div class="table-container">
+            <table class="table" id="{{ page_type }}_table">
+                <thead>
+                    <tr>
+                        <th>{{ MODEL.page_title }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in existing_data %}
+                        <tr>
+                            <input type="hidden" name="id_{{ forloop.counter }}" value="{{ item.id }}">
+                            <td>
+                                <input type="text" 
+                                    name="{{ MODEL.field_name }}_{{ forloop.counter }}"
+                                    data-field-name="{{ MODEL.field_name }}"
+                                    value="{{ item|get_attr:MODEL.field_name }}"
+                                    placeholder="{{ MODEL.placeholders|index:forloop.counter0 }}">
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+{% endblock %}

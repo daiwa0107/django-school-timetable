@@ -1,0 +1,225 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/curriculum/class.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'single_class' page_type=page_type %}" id="{{ page_type }}_form">
+        {% csrf_token %}
+        <div class="table-container class-table-wrapper">
+            <table class="table grade_X_class" id="{{ page_type }}_table">
+                <thead>
+                    <tr>
+                        <th>教科</th>
+                        <th>科目</th>
+                        <th>特別教室１</th>
+                        <th>特別教室２</th>
+                        <th>単位</th>
+                        {% if grade in STUDENT_GRADES %}
+                            {% for i in "123456" %}
+                                <th>課程{{ i }}</th>
+                            {% endfor %}
+                            {% for i in "123456789" %}
+                                <th>{{ i }}組</th>
+                            {% endfor %}
+                        {% else %}
+                            <th>課程1</th>
+                            <th>1組</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in existing_data %}
+                        <tr>
+                            <input type="hidden" name="id_{{ forloop.counter }}" value="{{ item.id }}">
+                            <!-- 教科 -->
+                            <td class="col-subject">
+                                {% if grade in STUDENT_GRADES %}
+                                    <select name="subject_{{ forloop.counter }}" class="subject-select" data-row="{{ forloop.counter }}" >
+                                        <option value="">--</option>
+                                        {% for subject in subject_list %}
+                                            <option value="{{ subject }}" {% if subject == item.subject %}selected{% endif %}>{{ subject }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% else %}
+                                    <select name="subject_{{ forloop.counter }}" class="subject-select" data-row="{{ forloop.counter }}" data-initial="{{ item.discipline }}">
+                                        <option value="会議" selected>会議</option>
+                                    </select>
+                                {% endif %}
+                            </td>
+                            <!-- 科目 -->
+                            <td class="col-discipline">
+                                {% if grade in STUDENT_GRADES %}
+                                    <select name="discipline_{{ forloop.counter }}" class="discipline-select" data-row="{{ forloop.counter }}">
+                                        <option value="">--</option>
+                                        {% for d in item.disciplines %}
+                                            <option value="{{ d }}" {% if d == item.discipline %}selected{% endif %}>{{ d }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% else %}
+                                    <input type="hidden" name="discipline_{{ forloop.counter }}" value="{{ item.discipline }}">
+                                    <select class="discipline-select" disabled>
+                                        <option selected>{{ item.discipline }}</option>
+                                    </select>
+                                {% endif %}
+                            </td>
+                            <!-- 特別教室 -->
+                            {% for sc_name in item.sp_rooms %}
+                            <td>
+                                <select name="sp_room_{{ forloop.counter }}_{{ forloop.parentloop.counter }}">
+                                    <option value="">--</option>
+                                    {% for sc in sp_room_list %}
+                                        <option value="{{ sc }}" {% if sc == sc_name %}selected{% endif %}>{{ sc }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            {% endfor %}
+
+                            <!-- 単位 -->
+                            <td>
+                                <select name="credit_{{ forloop.counter }}">
+                                    <option value="" {% if not item.credit %}selected{% endif %}>--</option>
+                                    <option value="1" {% if item.credit|stringformat:"s" == '1' %}selected{% endif %}>1</option>
+                                    <option value="2" {% if item.credit|stringformat:"s" == '2' %}selected{% endif %}>2</option>
+                                    <option value="3" {% if item.credit|stringformat:"s" == '3' %}selected{% endif %}>3</option>
+                                </select>
+                            </td>
+
+                            <!-- 課程（course_1〜course_6） -->
+                            {% if grade in STUDENT_GRADES %}
+                                {% for i in "123456" %}
+                                    <td>
+                                        <select name="course_{{ i }}_{{ forloop.parentloop.counter }}" 
+                                                class="course-select"
+                                                data-row="{{ forloop.parentloop.counter }}"
+                                                data-course="{{ i }}">
+                                            <option value="">--</option>
+                                            {% for c in course_list %}
+                                                <option value="{{ c }}" {% if c == item|get_course:i %}selected{% endif %}>{{ c }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                {% endfor %}
+                            {% else %}
+                                <td>
+                                    <select name="course_1_{{ forloop.counter }}">
+                                        <option value="教員課程" selected>教員課程</option>
+                                    </select>
+                                    <input type="hidden" name="course_1_{{ forloop.counter }}" value="教員課程">
+                                </td>
+                            {% endif %}
+
+                            <!-- 担当（teacher_1〜teacher_9） -->
+                            {% if grade in STUDENT_GRADES %}
+                                {% for i in "123456789" %}
+                                    <td>
+                                        <select name="teacher_{{ forloop.parentloop.counter }}_{{ forloop.counter }}"
+                                                class="teacher-select"
+                                                data-row="{{ forloop.parentloop.counter }}"
+                                                data-class="{{ forloop.counter }}"
+                                                disabled>
+                                            <option value="">--</option>
+                                            {% for choice in all_teachers %}
+                                                <option value="{{ choice }}" {% if choice == item|get_teacher:i %}selected{% endif %}>{{ choice }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                {% endfor %}
+                            {% else %}
+                                <td>
+                                    <select name="teacher_{{ forloop.counter }}_1"
+                                            class="teacher-select"
+                                            data-row="{{ forloop.counter }}"
+                                            data-class="1">
+                                        <option value="">--</option>
+                                        {% for choice in all_teachers %}
+                                            <option value="{{ choice }}" {% if choice == item|get_teacher:"1" %}selected{% endif %}>{{ choice }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+{{ course_to_classes|json_script:"course-mapping" }}
+{{ subject_to_disciplines|json_script:"subject-to-disciplines" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const courseToClasses = JSON.parse(document.getElementById("course-mapping").textContent);
+
+    const subjectToDisciplines = JSON.parse(document.getElementById("subject-to-disciplines").textContent);
+
+    document.querySelectorAll(".teacher-select").forEach(t => t.disabled = true);
+
+    document.querySelectorAll(".course-select").forEach(courseSelect => {
+        courseSelect.addEventListener("change", function() {
+            const row = this.dataset.row;
+            const selectedCourse = this.value;
+
+            if (!selectedCourse) return;
+
+            const classNumbers = courseToClasses[selectedCourse] || [];
+            classNumbers.forEach(cno => {
+                const teacherSelect = document.querySelector(`.teacher-select[data-row="${row}"][data-class="${cno}"]`);
+                if (teacherSelect) teacherSelect.disabled = false;
+            });
+        });
+    });
+
+    document.querySelectorAll(".subject-select").forEach(subjectSelect => {
+
+        subjectSelect.addEventListener("change", function() {
+
+            const row = this.dataset.row;
+            const disciplineSelect = document.querySelector(`.discipline-select[data-row="${row}"]`);
+
+            disciplineSelect.innerHTML = '<option value="">--</option>';
+
+            const selectedSubject = this.value;
+            
+            if (selectedSubject && subjectToDisciplines[selectedSubject]) {
+                subjectToDisciplines[selectedSubject].forEach(d => {
+                    const option = document.createElement("option");
+                    option.value = d;
+                    option.textContent = d;
+                    disciplineSelect.appendChild(option);
+                });
+            }
+        });
+    });
+
+    document.querySelectorAll(".subject-select").forEach(subjectSelect => {
+        const row = subjectSelect.dataset.row;
+        const disciplineSelect = document.querySelector(`.discipline-select[data-row="${row}"]`);
+        const selectedSubject = subjectSelect.value;
+        const initial = disciplineSelect.dataset.initial;
+
+        if (selectedSubject && subjectToDisciplines[selectedSubject]) {
+            disciplineSelect.innerHTML = '<option value="">--</option>';
+
+            subjectToDisciplines[selectedSubject].forEach(d => {
+                const option = document.createElement("option");
+                option.value = d;
+                option.textContent = d;
+                if (d === initial) option.selected = true; // ★ ここが肝
+                disciplineSelect.appendChild(option);
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}時間割編成{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/start.css' %}">
+</head>
+<body>
+    <div class="start-container">
+        <h1>時間割編成</h1>
+        <button onclick="location.href='{% url 'main' %}'">開始</button>
+    </div>
+    
+    <script src="{% static 'schedule/js/start.js' %}"></script>
+</body>
+<footer style="position: fixed; bottom: 0; width: 100%; background-color: #f8f8f8; padding: 10px 0; text-align: center; font-size: 0.9em; color: #555; box-shadow: 0 -1px 5px rgba(0,0,0,0.1);">
+  <p>© 2025 DAIWA
+    's Timetable Tool | Built with Django</p>
+</footer>
+</html>

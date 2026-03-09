@@ -1,0 +1,65 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static '\schedule\css\base\course_table.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'course' page_type %}"
+          id="{% if grade in STUDENT_GRADES%}grade{{ grade }}_course_form{% else %}teacher_course_form{% endif %}">
+        {% csrf_token %}
+        <div class="table-container">
+            <table class="table course_table"
+                   id="{% if grade in STUDENT_GRADES%}grade{{ grade }}_course_form{% else %}teacher_course_form{% endif %}">
+                <thead>
+                    <tr>
+                        <th>学年</th>
+                        <th>組</th>
+                        <th>課程</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in existing_data %}
+                    <tr>
+                        <input type="hidden" name="id_{{ forloop.counter }}" value="{{ item.id }}">
+                        <td>
+                            {{ grade }}
+                            <input type="hidden" name="grade_{{ forloop.counter }}" value="{{ grade }}">
+                        </td>
+                        <td>
+                            {{ item.class_no }}
+                            <input type="hidden" name="class_{{ forloop.counter }}" value="{{ item.class_no }}">
+                        </td>
+                        <td>
+                            {% if grade in STUDENT_GRADES %}
+                                <input type="text"
+                                    name="course_{{ forloop.counter }}"
+                                    value="{{ item.course }}"
+                                    {% if grade == 1 and forloop.counter == 1 %}placeholder="例：書道"
+                                    {% elif grade == 1 and forloop.counter == 2 %}placeholder="例：音楽"
+                                    {% elif grade == 1 and forloop.counter == 3 %}placeholder="例：美術"
+                                    {% elif grade == 1 and forloop.counter == 4 %}placeholder="例：音楽美術"
+                                    {% elif grade != 1 and forloop.counter == 1 %}placeholder="例：物理"
+                                    {% elif grade != 1 and forloop.counter == 2 %}placeholder="例：物理"
+                                    {% elif grade != 1 and forloop.counter == 3 %}placeholder="例：物理生物"
+                                    {% elif grade != 1 and forloop.counter == 4 %}placeholder="例：日本史"
+                                    {% endif %}>
+                            {% else %}
+                                会議
+                                <input type="hidden" name="course_{{ forloop.counter }}" value="会議">
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+{% endblock %}

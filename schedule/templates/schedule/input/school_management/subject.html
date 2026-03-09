@@ -1,0 +1,48 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+  <form method="POST" action="{% url 'subject' page_type %}" id="{{ page_type }}_form">
+    {% csrf_token %}
+      <div class="table-container">
+        <table class="table subject-table" id="{{ page_type }}_table">
+          <thead>
+            <tr>
+              {% for category in subjects_combined.keys %}
+                  <th>{{ category }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in row_numbers %}
+                <tr>
+                    {% for category, subjects in subjects_combined.items %}
+                      <td>
+                        {% with subject=subjects|get_item:row %}
+                          {% if subject %}
+                              <input type="text" name="subject_{{ category }}_{{ row }}" 
+                                  value="{{ subject.name }}" 
+                                  {% if subject.disabled %}disabled{% endif %}>
+                          {% else %}
+                              <input type="text" name="subject_{{ category }}_{{ row }}" value="">
+                          {% endif %}
+                        {% endwith %}
+                      </td>
+                    {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+  </form>
+</div>
+
+{% endblock %}

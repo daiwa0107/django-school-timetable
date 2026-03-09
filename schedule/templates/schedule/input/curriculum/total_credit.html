@@ -1,0 +1,74 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/main/teacher.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/footer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'curriculum' page_type=page_type %}" id="{{ page_type }}_form">
+        {% csrf_token %}
+        <div class="table-container">
+            <table class="table total_unit-table" id="{{ page_type }}_table">
+                <thead>
+                    <tr>
+                        <th>名前</th>
+                        <th>教科</th>
+                        <th>主任</th>
+                        <th>校務分掌</th>
+                        <th>担任</th>
+                        <th>総コマ数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in existing_data %}
+                    <tr>
+                        <input type="hidden" name="id_{{ forloop.counter }}" value="{{ item.id }}">
+                        <td><input type="text" name="name_{{ forloop.counter }}" value="{{ item.name }}"></td>
+                        <td>
+                            <select name="subject_{{ forloop.counter }}">
+                                <option value="" {% if not item.subject %}selected{% endif %}>--</option>
+                                {% for subject in subject_list %}
+                                    <option value="{{ subject.name }}" {% if item.subject == subject.name %}selected{% endif %}>{{ subject.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <select name="chief_{{ forloop.counter }}">
+                                <option value="" {% if not item.chief %}selected{% endif %}>--</option>
+                                {% for c in chief_list %}
+                                    <option value="{{ c.chief }}" {% if item.chief == c.chief %}selected{% endif %}>{{ c.chief }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <select name="duties_{{ forloop.counter }}">
+                                <option value="" {% if not item.duties %}selected{% endif %}>--</option>
+                                {% for d in duties_list %}
+                                    <option value="{{ d.duties }}" {% if item.duties == d.duties %}selected{% endif %}>{{ d.duties }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <select name="hr_teacher_{{ forloop.counter }}">
+                                <option value="" {% if not item.hr_teacher %}selected{% endif %}>--</option>
+                                <option value="１担" {% if item.hr_teacher == "１担" %}selected{% endif %}>１担</option>
+                                <option value="２担" {% if item.hr_teacher == "２担" %}selected{% endif %}>２担</option>
+                                <option value="３担" {% if item.hr_teacher == "３担" %}selected{% endif %}>３担</option>
+                            </select>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+{% include "includes/footer.html" with tableId=page_type %}
+{% endblock %}

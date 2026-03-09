@@ -1,0 +1,127 @@
+
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/warning_upload_ex.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="upload-wrapper">
+    <div class="upload-container">
+
+        <div class="container">
+            <!-- 左側：ドロップボックス -->
+            <div class="left-box">
+                <div class="column-title">ドロップボックス</div>
+
+                <form id="uploadForm" action="{% url 'upload_excel' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div id="dropArea">
+                        <p id="dropText">ここにファイルをドラッグ＆ドロップ、<br>またはクリックして選択</p>
+                        <input type="file" name="excel_file" id="excelFile" accept=".xlsx,.xls" style="display:none;">
+                    </div>
+                    <span id="fileError">ファイルが選択されていません</span>
+                </form>
+            </div>
+
+            <!-- 右側：エラー出力 -->
+            <div class="right-box">
+                <div class="column-title">エラー出力</div>
+
+                {% if messages %}
+                    <div class="error-list">
+                        {% for message in messages %}
+                            <p class="error-item">{{ message|linebreaksbr }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>入力準備中…</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('excelFile');
+    const dropArea = document.getElementById('dropArea');
+    const dropText = document.getElementById('dropText');
+    const fileError = document.getElementById('fileError');
+    const form = document.getElementById('uploadForm');
+    const footerButton = document.getElementById('footerSubmit');
+
+    if (!fileInput || !dropArea || !dropText || !fileError || !form || !footerButton) {
+        console.error('必要な要素が存在しません');
+        return;
+    }
+
+    // クリックでファイル選択
+    dropArea.addEventListener('click', () => fileInput.click());
+
+    // ファイル選択時
+    fileInput.addEventListener('change', updateFileStatus);
+
+    // ドラッグ＆ドロップ
+    dropArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropArea.style.borderColor = '#007bff';
+    });
+    dropArea.addEventListener('dragleave', () => {
+        dropArea.style.borderColor = '#ccc';
+    });
+    dropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropArea.style.borderColor = '#ccc';
+        if(e.dataTransfer.files.length > 0){
+            fileInput.files = e.dataTransfer.files;
+            updateFileStatus();
+        }
+    });
+
+    // ファイル状態更新
+    function updateFileStatus(){
+        if(fileInput.files.length > 0){
+            dropText.textContent = `選択ファイル: ${fileInput.files[0].name}`;
+            fileError.style.display = 'none';
+        } else {
+            dropText.textContent = "ここにファイルをドラッグ＆ドロップ、またはクリックして選択";
+            fileError.style.display = 'block';
+            fileError.textContent = 'ファイルが選択されていません';
+            fileError.style.color = 'gray';
+        }
+    }
+
+    // footer ボタンクリックで送信
+    footerButton.addEventListener('click', () => {
+        if(!fileInput.files.length){
+            fileError.style.display = 'block';
+            fileError.style.color = 'red';
+            fileError.textContent = 'ファイルを選択してください';
+            return;
+        }
+        form.submit();
+    });
+
+    // 既存の form submit チェックも残す
+    form.addEventListener('submit', (e)=>{
+        if(!fileInput.files.length){
+            e.preventDefault();
+            fileError.style.display = 'block';
+            fileError.style.color = 'red';
+            fileError.textContent = 'ファイルを選択してください';
+        }
+    });
+});
+</script>
+
+{% endblock %}

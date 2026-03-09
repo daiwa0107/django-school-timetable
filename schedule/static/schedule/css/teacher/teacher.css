@@ -1,0 +1,58 @@
+.single_teacher-table {
+  display: table;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: calc(120px * 4 + 50px + 35px * 35);
+  width: calc(120px * 4 + 50px + 35px * 35);
+}
+
+.table-container.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  display: block;
+}
+
+.single_teacher-table th:nth-child(-n+4),
+.single_teacher-table td:nth-child(-n+4) {
+  width: 120px;
+}
+
+.single_teacher-table th:nth-child(5),
+.single_teacher-table td:nth-child(5) {
+  width: 50px;
+}
+
+.single_teacher-table th:nth-child(n+6),
+.single_teacher-table td:nth-child(n+6) {
+  width: 35px;
+}
+
+.single_teacher-table input[type="text"],
+.single_teacher-table select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.multiple_teacher-table input[type="text"],
+.multiple_teacher-table select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.table-container.team {
+  overflow-x: hidden;
+}
+
+.multiple_teacher-table {
+  width: 70%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.table-container.meeting {
+  overflow-x: auto;
+  width: 200%;
+  max-width: none;
+}

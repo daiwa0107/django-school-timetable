@@ -1,0 +1,71 @@
+{% extends "includes/header.html" %}
+{% load static %}
+
+{% block title %}ページが見つかりません{% endblock %}
+{% block header_title %}404 Not Found{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" type="text/css" href="{% static 'schedule/css/footer.css' %}">
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Segoe UI", sans-serif;
+        background: #f8f8f8;
+    }
+    .error-container {
+        text-align: center;
+        padding: 20px;
+    }
+    .error-illustration {
+        font-size: 5rem;
+        line-height: 1;
+        animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+    .error-code {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #ff8c94;
+        margin-top: 10px;
+    }
+    .error-message {
+        font-size: 1.3rem;
+        margin-top: 5px;
+        color: #555;
+        line-height: 1.5;
+    }
+    .back-link {
+        display: inline-block;
+        background: #ffb347;
+        color: #fff;
+        padding: 10px 25px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-size: 1.1rem;
+        margin-top: 20px;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        transition: background 0.3s ease;
+    }
+    .back-link:hover {
+        background: #ff9a3c;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-illustration"></div>
+    <div class="error-code">404</div>
+    <div class="error-message">ごめんなさい…お探しのページは見つかりませんでした。🐾</div>
+    <a href="{% url 'main' %}" class="back-link">ホームへ戻る🏠 </a>
+</div>
+{% endblock %}

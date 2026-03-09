@@ -1,0 +1,121 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/teacher/teacher.css' %}">
+    <style>
+    .readonly-input {
+        background-color: #d3d3d3;
+        color: #000;
+        border: 1px solid #aaa;
+    }
+    </style>
+{% endblock %}
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'multiple_teacher' page_type %}" id="{{ page_type }}_form">
+        {% csrf_token %}
+        <div class="table-container {{ page_type }} table-scroll-wrapper">
+            <table class="table multiple_teacher-table" id="{{ page_type }}_table">
+                <thead>
+                    <tr>
+                        <th>
+                            {% if page_type == "team" %}
+                                チーム名
+                            {% elif page_type == "meeting" %}
+                                会議名
+                            {% endif %}
+                        </th>
+
+                        {% if page_type == "team" %}
+                            {% for i in 5|range_filter %}
+                                <th>教員{{ i }}</th>
+                            {% endfor %}
+                        {% elif page_type == "meeting" %}
+                            {% for i in 20|range_filter %}
+                                <th>教員{{ i }}</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in existing_data %}
+                    <tr>
+                        <td>
+                            <input type="hidden" name="id_{{ forloop.counter }}" value="{{ item.id }}">
+                            <input type="text" name="group_{{ forloop.counter }}" 
+                                id="group_{{ forloop.counter }}"
+                                value="{{ item.group }}"
+                                {% if page_type == "team" %}
+                                    readonly class="readonly-input"
+                                {% endif %}>
+                        </td>
+                        {% if page_type == "team" %}
+                            {% for i in 5|range_filter %}
+                                <td>
+                                    <select name="teacher_{{ i }}_{{ forloop.parentloop.counter }}"
+                                            id="teacher_{{ i }}_{{ forloop.parentloop.counter }}"
+                                            onchange="updateName({{ forloop.parentloop.counter }})">
+                                        <option value="">--</option>
+                                        {% for choice in all_teachers %}
+                                            <option value="{{ choice }}"
+                                                {% if choice == item|get_teacher:i %}selected{% endif %}>
+                                                {{ choice }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                            {% endfor %}
+                        {% elif page_type == "meeting" %}
+                            {% for i in 20|range_filter %}
+                                <td>
+                                    <select name="teacher_{{ i }}_{{ forloop.parentloop.counter }}"
+                                            id="teacher_{{ i }}_{{ forloop.parentloop.counter }}">
+                                        <option value="">--</option>
+                                        {% for choice in all_teachers %}
+                                            <option value="{{ choice }}"
+                                                    {% if choice == item|get_teacher:i %}selected{% endif %}>
+                                                {{ choice }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+<script>
+function updateName(row) {
+    let names = [];
+    // その行の select を1〜5まで順に取得
+    for (let i = 1; i <= 5; i++) {
+        const sel = document.getElementById(`teacher_${i}_${row}`);
+        if (sel && sel.value) {
+            names.push(sel.value);
+        }
+    }
+
+    // チーム名セルにまとめて表示
+    const groupInput = document.getElementById(`group_${row}`);
+    if (groupInput) {
+        groupInput.value = names.join("/");
+    }
+}
+</script>
+
+{% if page_type == "meeting" %}
+    {% include "includes/footer_meeting.html" with tableId=page_type %}
+{% endif %}
+{% endblock %}

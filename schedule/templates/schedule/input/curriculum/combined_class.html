@@ -1,0 +1,119 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/curriculum/class.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'combined_class' page_type=page_type %}" id="combined_class_form">
+        {% csrf_token %}
+            <div class="table-container class-table-wrapper">
+            <table class="table combined-table" id="combined_class_table">
+                <thead>
+                    <tr>
+                        <th>教科</th>
+                        <th>科目</th>
+                        <th>学年</th>
+                        <th>合同１</th>
+                        <th>合同２</th>
+                        <th>合同３</th>
+                        <th>合同４</th>
+                        <th>合同５</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in existing_data %}
+                        <tr>
+                            <input type="hidden" name="id_{{ forloop.counter }}" value="{{ item.id }}">
+                            <td>
+                                <select class="subject-select" name="subject_{{ forloop.counter }}">
+                                    <option value="">--</option>
+                                    {% for subject in subject_list %}
+                                        <option value="{{ subject }}" {% if subject == item.subject %}selected{% endif %}>
+                                            {{ subject }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <select class="discipline-select" name="discipline_{{ forloop.counter }}" data-subject-select="subject_{{ forloop.counter }}" data-initial="{{ item.discipline|default:'' }}">
+                                    <option value="">--</option>
+                                </select>
+                            </td>
+                            <td> 
+                                <select name="grade_{{ forloop.counter }}">
+                                    <option value="" {% if not item.grade %}selected{% endif %}>--</option>
+                                    <option value="1" {% if item.grade == '1' %}selected{% endif %}>1</option>
+                                    <option value="2" {% if item.grade == '2' %}selected{% endif %}>2</option>
+                                    <option value="3" {% if item.grade == '3' %}selected{% endif %}>3</option>
+                                </select>
+                            </td>
+                            {% for i in "12345" %}
+                                <td>
+                                    <select name="combined_class_{{ i }}_{{ forloop.parentloop.counter }}">
+                                        <option value="">--</option>
+                                        {% for n in "123456789" %}
+                                            {% with attr_name="combined_class_"|add:i %}
+                                                <option value="{{ n }}" {% if n == item|get_attr:attr_name %}selected{% endif %}>
+                                                    {{ n }}
+                                                </option>
+                                            {% endwith %}
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const disciplineDict = {{ discipline_dict_json|safe }};
+
+    document.querySelectorAll("tr").forEach(tr => {
+        const subjectSelect = tr.querySelector(".subject-select");
+        const disciplineSelect = tr.querySelector(".discipline-select");
+
+        // disciplineSelect が null ならスキップ
+        if(!disciplineSelect || !subjectSelect) return;
+
+        const initialDiscipline = disciplineSelect.dataset.initial;
+
+        const updateDisciplineOptions = (selectedSubject) => {
+            disciplineSelect.innerHTML = '<option value="">--</option>';
+            if(selectedSubject && disciplineDict[selectedSubject]){
+                disciplineDict[selectedSubject].forEach(d => {
+                    const opt = document.createElement("option");
+                    opt.value = d;
+                    opt.textContent = d;
+                    if(d === initialDiscipline){
+                        opt.selected = true;
+                    }
+                    disciplineSelect.appendChild(opt);
+                });
+            }
+        };
+
+        updateDisciplineOptions(subjectSelect.value);
+
+        subjectSelect.addEventListener("change", (e) => {
+            updateDisciplineOptions(e.target.value);
+        });
+    });
+});
+</script>
+
+{% endblock %}
+
+
+

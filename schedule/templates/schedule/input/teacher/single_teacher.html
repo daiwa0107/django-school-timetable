@@ -1,0 +1,132 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/teacher/teacher.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'single_teacher' page_type=page_type %}" id="{{ page_type }}_form">
+        {% csrf_token %}
+        <div class="table-container table-scroll-wrapper" >
+            <table class="table single_teacher-table" id="{{ page_type }}_table">
+                <thead>
+                    <tr>
+                        <th>名前</th>
+                        <th>教科</th>
+                        <th>主任</th>
+                        <th>校務分掌</th>
+                        <th>担任</th>
+                        {% for w in WEEK %}
+                            {% for p in period %}
+                                <th>{{ w }}{{ p }}</th>
+                            {% endfor %}
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in existing_data %}
+                    <tr>
+                        <input type="hidden" name="id_{{ forloop.counter }}" value="{{ item.id }}" data-field-name="id">
+                        <td><input type="text" name="name_{{ forloop.counter }}" value="{{ item.name }}" data-field-name="name"></td>
+                        <td>
+                            <select name="subject_{{ forloop.counter }}" data-field-name="subject">
+                                <option value="" {% if not item.subject %}selected{% endif %}>--</option>
+                                {% for subject in subject_list %}
+                                    <option value="{{ subject.name }}" {% if item.subject == subject.name %}selected{% endif %}>{{ subject.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            {% if page_type == "fulltime" %}
+                                <select name="chief_{{ forloop.counter }}" data-field-name="chief">
+                                    <option value="" {% if not item.chief %}selected{% endif %}>--</option>
+                                    {% for c in chief_list %}
+                                        <option value="{{ c.chief }}" {% if item.chief == c.chief %}selected{% endif %}>{{ c.chief }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <select name="chief_{{ forloop.counter }}" data-field-name="chief" disabled>
+                                    <option value="" selected>--</option>
+                                </select>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if page_type == "fulltime" or page_type == "shorttime"%}
+                                <select name="duties_{{ forloop.counter }}" data-field-name="duties">
+                                    <option value="" {% if not item.duties %}selected{% endif %}>--</option>
+                                    {% for d in duties_list %}
+                                        <option value="{{ d.duties }}" {% if item.duties == d.duties %}selected{% endif %}>{{ d.duties }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <select name="duties_{{ forloop.counter }}" data-field-name="duties"disabled>
+                                    <option value="" selected>--</option>
+                                </select>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if page_type == "fulltime" %}
+                                <select name="hr_teacher_{{ forloop.counter }}" data-field-name="hr_teacher">
+                                    <option value="" {% if not item.hr_teacher %}selected{% endif %}>--</option>
+                                    <option value="１担" {% if item.hr_teacher == "１担" %}selected{% endif %}>１担</option>
+                                    <option value="２担" {% if item.hr_teacher == "２担" %}selected{% endif %}>２担</option>
+                                    <option value="３担" {% if item.hr_teacher == "３担" %}selected{% endif %}>３担</option>
+                                </select>
+                            {% else %}
+                                <select name="hr_teacher_{{ forloop.counter }}" data-field-name="hr_teacher" disabled>
+                                    <option value="" selected>--</option>
+                                </select>
+                            {% endif %}
+                        </td>
+                        {% for w in WEEK %}
+                            {% for p in period %}
+                                <td>
+                                    {% if page_type == "fulltime" %}
+                                        {% with p_str=p|stringformat:"s" %}
+                                        {% with key=w|add:"_"|add:p_str %}
+                                            <select name="{{ w }}_{{ p }}_{{ forloop.parentloop.parentloop.counter }}"
+                                                    data-field-name="{{ w }}_{{ p }}" disabled >
+                                                {% if timetable_dict|get_item:key == "×" %}
+                                                    <option value="×" selected>×</option>
+                                                {% else %}
+                                                    <option value="〇" {% if item.teachertable_dict|get_item:key == "〇" %}selected{% endif %}>〇</option>
+                                                {% endif %}
+                                            </select>
+                                        {% endwith %}
+                                        {% endwith %}
+                                    {% else %}
+                                        {% with p_str=p|stringformat:"s" %}
+                                        {% with key=w|add:"_"|add:p_str %}
+                                            <select name="{{ w }}_{{ p }}_{{ forloop.parentloop.parentloop.counter }}"
+                                                    data-field-name="{{ w }}_{{ p }}"
+                                                    {% if timetable_dict|get_item:key == "×" %}
+                                                        disabled style="background-color:lightgray"
+                                                    {% endif %}>
+                                                {% if timetable_dict|get_item:key == "×" %}
+                                                    <option value="×" selected>×</option>
+                                                {% else %}
+                                                    <option value="〇" {% if item.teachertable_dict|get_item:key == "〇" %}selected{% endif %}>〇</option>
+                                                    <option value="×" {% if item.teachertable_dict|get_item:key == "×" %}selected{% endif %}>×</option>
+                                                {% endif %}
+                                            </select>
+                                        {% endwith %}
+                                        {% endwith %}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

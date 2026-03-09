@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{{ page_title|default:"無題" }}{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" href="{% static 'schedule/css/includes/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'schedule/css/main.css' %}">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% include "includes/header.html" with page_title=page_title back_url=back_url %}
+
+    <div class="main-container">
+        <div class="left-panel">
+            <h2>{{ left_panel_title }}</h2>
+            {% for link in left_panel_links %}
+                {% if link.static_file %}
+                    <a href="{% static link.static_file %}" target="_blank"><button>{{ link.label }}</button></a>
+                {% else %}
+                    {% if link.url_arg %}
+                        <a href="{% url link.url_name link.url_arg %}"><button>{{ link.label }}</button></a>
+                    {% else %}
+                        <a href="{% url link.url_name %}"><button>{{ link.label }}</button></a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if right_panel_title %}
+        <div class="right-panel">
+            <h2>{{ right_panel_title }}</h2>
+            <div class="card shadow-sm mt-4">
+            <div class="card-header fw-bold">
+                処理状況
+            </div>
+
+            <div class="card-body">
+
+                <div class="progress mb-3" style="height: 20px;">
+                <div class="progress-wrapper">
+                    <div class="progress-bar-bg">
+                        <div id="progress-bar" class="progress-bar"></div>
+                    </div>
+                </div>
+                </div>
+
+                <div
+                id="message-box"
+                class="message-box running"
+                style="white-space: pre-line;">
+                    <div class="log-info text-muted">処理を開始してください。</div>
+                </div>
+
+            </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% block script %}{% endblock %}
+</body>
+</html>
+
+
+
+
+<script>
+let lastMessage = "";
+
+function updateProgress() {
+  fetch("{% url 'progress_api' %}")
+    .then(res => res.json())
+    .then(data => {
+      const bar = document.getElementById("progress-bar");
+      const box = document.getElementById("message-box");
+
+      // ===== 進捗バー =====
+      bar.style.width = data.percent + "%";
+      bar.textContent = data.percent + "%";
+
+      if (data.status !== "running") {
+        bar.classList.remove("progress-bar-animated");
+      }
+
+      // ===== メッセージボックス枠色 =====
+      box.classList.remove("running", "success", "error");
+      box.classList.add(data.status);
+
+      // ===== ログ追加 =====
+      if (data.message && data.message !== lastMessage) {
+        const div = document.createElement("div");
+
+        if (data.status === "error") {
+          div.className = "log-error";
+        } else if (data.status === "success") {
+          div.className = "log-success";
+        } else {
+          div.className = "log-running";
+        }
+
+        div.textContent = "・" + data.message;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+        lastMessage = data.message;
+      }
+    });
+}
+
+setInterval(updateProgress, 1000);
+</script>

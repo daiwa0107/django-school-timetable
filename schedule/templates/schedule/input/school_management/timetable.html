@@ -1,0 +1,53 @@
+{% extends "includes/table.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/header.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/table.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'schedule/css/includes/footer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <form method="POST" action="{% url 'timetable' page_type=page_type %}" id="timetable_form">
+        {% csrf_token %}
+        <div class="table-container">
+            <table class="table" id="timetable_table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        {% for day in WEEK %}
+                            <th>{{ day }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for period in periods %}
+                        <tr>
+                            <td>{{ period }}限</td>
+                            {% for day in WEEK %}
+                                <td>
+                                    {% if period <= 5 %}
+                                        <select disabled class="disabled-select">
+                                            <option value="〇" selected>〇</option>
+                                        </select>
+                                        <input type="hidden" name="status_{{ day }}_{{ period }}" value="〇">
+                                    {% else %}
+                                        <select name="status_{{ day }}_{{ period }}">
+                                            <option value="〇" {% if value == "〇" %}selected{% endif %}>〇</option>
+                                            <option value="×" {% if value == "×" %}selected{% endif %}>×</option>
+                                            <option value="H" {% if value == "H" %}selected{% endif %}>H</option>
+                                        </select>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
